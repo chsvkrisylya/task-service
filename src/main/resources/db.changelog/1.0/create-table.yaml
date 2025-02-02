@@ -1,0 +1,115 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: Strougalsky
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: task
+      changes:
+        - createTable:
+            tableName: task
+            columns:
+              - column:
+                  name: id
+                  type: INT
+                  autoIncrement: true
+                  constraints:
+#                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_task
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: status
+                  type: SMALLINT
+              - column:
+                  name: start_date
+                  type: DATETIME
+              - column:
+                  name: stop_date
+                  type: DATETIME
+              - column:
+                  constraints:
+#                    nullable: false
+                  name: work_duration
+                  type: INT
+              - column:
+                  constraints:
+#                    nullable: false
+                  name: break_duration
+                  type: INT
+              - column:
+                  constraints:
+#                    nullable: false
+                  name: n_cycles
+                  type: INT
+              - column:
+                  name: user_id
+                  type: BIGINT
+              - column:
+                  constraints:
+#                    nullable: false
+                  name: pomodoro_count
+                  type: INT
+              - column:
+                  name: time_added
+                  type: VARCHAR(255)
+              - column:
+                  name: category
+                  type: VARCHAR(255)
+  - changeSet:
+      id: 2
+      author: Akimov
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: pomodoro
+      changes:
+        - createTable:
+            tableName: pomodoro
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+#                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_pomodoro
+                  name: id
+                  type: INT
+              - column:
+                  name: task_id
+                  type: INT
+                  constraints:
+#                    nullable: false
+              - column:
+                  name: start_time
+                  type: DATETIME
+              - column:
+                  name: end_time
+                  type: DATETIME
+              - column:
+                  name: status
+                  type: VARCHAR(255)
+  - changeSet:
+      id: 4
+      author: Akimov
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: pomodoro
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: pomodoro
+            baseColumnNames: task_id
+            referencedTableName: task
+            referencedColumnNames: id
+            constraintName: fk_pomodoro_task

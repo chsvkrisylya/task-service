@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 01_2024-09-22_init-schema
+      author: Ladygin Alexandr
+      failOnError: true
+      validCheckSum: ANY
+      changes:
+        - sqlFile:
+            dbms: postgresql
+            scriptComments: true
+            splitStatements: true
+            path: ./actuator/changelog/sql/01/01_2024-09-23_init-schema.sql

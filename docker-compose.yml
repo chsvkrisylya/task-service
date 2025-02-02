@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+
+  task-service:
+    env_file:
+      - ../.env
+    image: task-service
+    build:
+      context: .
+    depends_on:
+      - task-service-db
+
+  task-service-db:
+    env_file:
+      - ../.env
+    image: postgres:latest
+    container_name: db_taskservice
+    environment:
+      POSTGRES_USER: ${TASK_SERVICE_DB_USER}
+      POSTGRES_PASSWORD: ${TASK_SERVICE_DB_PASSWORD}
+      POSTGRES_DB: ${TASK_SERVICE_DB_NAME_POSTGRES}
+    ports:
+      - "${TASK_SERVICE_DB_PORT}:${POSTGRES_PORT}"
+
+  zookeeper-server:
+    env_file:
+      - ../.env
+    image: 'bitnami/zookeeper:latest'
+    container_name: zookeeper
+    networks:
+      - kafka-net
+    ports:
+      - '${ZOOKEEPER_CLIENT_PORT}:${ZOOKEEPER_CLIENT_PORT}'
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+
+  kafka-server:
+    env_file:
+      - ../.env
+    image: 'bitnami/kafka:latest'
+    container_name: kafka
+    networks:
+      - kafka-net
+    ports:
+      - '${KAFKA_SERVER}:${KAFKA_SERVER}'
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=${KAFKA_ZOOKEEPER_CONNECT}
+      - KAFKA_CFG_ADVERTISED_LISTENERS=${KAFKA_ADVERTISED_LISTENERS}
+      - ALLOW_PLAINTEXT_LISTENER=${ALLOW_PLAINTEXT_LISTENER}
+    depends_on:
+      - zookeeper-server
+networks:
+  kafka-net:
+    driver: bridge
+

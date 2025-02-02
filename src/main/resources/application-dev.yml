@@ -1,0 +1,68 @@
+server:
+  port: ${TASK_SERVER_PORT:53046}
+
+spring:
+  application:
+    name: ${TASK_SERVER_NAME:task-service}
+  datasource:
+    task-service-db:
+      driver-class-name: ${POSTGRES_DRIVER}
+      url: jdbc:postgresql://${POSTGRES_HOST}:${TASK_SERVICE_DB_PORT}/${TASK_SERVICE_DB_NAME}
+      password: ${TASK_SERVICE_DB_PASSWORD}
+      username: ${TASK_SERVICE_DB_USER}
+
+    app-metrics-db:
+      url: jdbc:postgresql://${POSTGRES_HOST}:${TASK_SERVICE_METRICS_DB_PORT}/${TASK_SERVICE_METRICS_DB_NAME}
+      username: ${TASK_SERVICE_METRICS_DB_USER}
+      password: ${TASK_SERVICE_METRICS_DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+  kafka:
+    bootstrap-servers: ${KAFKA_ADVERTISED_LISTENERS_BOOTSTRAP}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+  liquibase:
+    change-log: classpath:db.changelog/db.changelog-master.yaml
+    contexts: dev
+    enabled: true
+
+##Eureka properties
+eureka:
+  client:
+    enabled: true
+    service-url:
+      defaultZone: ${EUREKA_SERVER_SERVICE_URL_DEFAULTZONE}
+  instance:
+    lease-expiration-duration-in-seconds: 30
+    lease-renewal-interval-in-seconds: 10
+    health-check-url-path: /actuator/health
+
+logging:
+  level:
+    org.apache.kafka: DEBUG
+    org.springframework.kafka: DEBUG
+
+actuator:
+  url: http://localhost:${TASK_SERVICE_ACTUATOR_PORT}/actuator/info
+management:
+  server:
+    port: ${TASK_SERVICE_ACTUATOR_PORT}
+  endpoints:
+    web:
+      exposure:
+        include: info
+  info:
+    build:
+      enabled: false
+    git:
+      enabled: false
+  endpoint:
+    info:
+      enabled: true
+      cache:
+        time-to-live: 300000
