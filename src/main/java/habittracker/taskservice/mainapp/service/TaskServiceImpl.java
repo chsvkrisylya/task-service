@@ -1,8 +1,8 @@
 package habittracker.taskservice.mainapp.service;
 
 import habittracker.taskservice.mainapp.exception.TaskNotFoundException;
-import habittracker.taskservice.mainapp.repository.TaskRepository;
 import habittracker.taskservice.mainapp.model.task.Task;
+import habittracker.taskservice.mainapp.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -48,7 +48,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     public Task updateTask(int id, Task newTask) {
         if (!taskRepository.existsById(id)) {
-            throw new TaskNotFoundException(1);
+            throw new TaskNotFoundException(id);
         }
         newTask.setId(id);
         taskRepository.save(newTask);
@@ -60,7 +60,7 @@ public class TaskServiceImpl implements TaskService {
     @CacheEvict("task")
     public void deleteTaskById(int id) {
         if (!taskRepository.existsById(id)) {
-            throw new TaskNotFoundException(1);
+            throw new TaskNotFoundException(id);
         }
         taskRepository.deleteById(id);
     }
