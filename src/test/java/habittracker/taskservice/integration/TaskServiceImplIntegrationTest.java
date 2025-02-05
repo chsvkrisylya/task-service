@@ -79,7 +79,7 @@ class TaskServiceImplIntegrationTest {
     static void localEnv() {
         Startables.deepStart(postgreSQLContainer);
 
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
