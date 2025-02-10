@@ -124,9 +124,6 @@ class TaskControllerIntegrationTest {
         tasks.add(testTask);
         tasks.add(testTask2);
 
-        System.out.println("Проверка аннотации и вывода всех тасок в консоль");
-        System.out.println(tasks);
-
         tasks.forEach(i -> taskServiceImpl.saveTask(i));
     }
 
