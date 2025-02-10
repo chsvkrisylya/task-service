@@ -100,6 +100,7 @@ class TaskControllerIntegrationTest {
         MockitoAnnotations.openMocks(this);
 
         testTask = new Task();
+        testTask.setId(1);
         testTask.setName("Test Task");
         testTask.setCategory("Test Category");
         testTask.setPomodoroCount(1);
@@ -107,6 +108,7 @@ class TaskControllerIntegrationTest {
         testTask.setDescription("Test Description");
 
         testTask2 = new Task();
+        testTask2.setId(2);
         testTask2.setName("Test Task2");
         testTask2.setCategory("Test Category");
         testTask2.setPomodoroCount(2);
@@ -121,6 +123,9 @@ class TaskControllerIntegrationTest {
         List<Task> tasks = new ArrayList<>();
         tasks.add(testTask);
         tasks.add(testTask2);
+
+        System.out.println("Проверка аннотации и вывода всех тасок в консоль");
+        System.out.println(tasks);
 
         tasks.forEach(i -> taskServiceImpl.saveTask(i));
     }
@@ -180,12 +185,17 @@ class TaskControllerIntegrationTest {
         Task testTask3 = new Task();
         testTask3.setName("Test Task3");
         testTask3.setDescription("Test Description3");
+        int id = taskServiceImpl.saveTask(testTask3).getId();
 
-        mockMvc.perform(put("/tasks/{id}", testTask.getId())
+        Task testTask4 = new Task();
+        testTask4.setName("Test Task4");
+        testTask4.setDescription("Test Description4");
+
+        mockMvc.perform(put("/tasks/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testTask3)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value("1"))
+                .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.name").value("Test Task3"))
                 .andExpect(jsonPath("$.description").value("Test Description3"));
     }
@@ -204,10 +214,12 @@ class TaskControllerIntegrationTest {
 
     @Test
     void deleteTask() throws Exception {
-        mockMvc.perform(delete("/tasks/{id}", testTask.getId()))
+        int id = testTask.getId();
+
+        mockMvc.perform(delete("/tasks/{id}", id))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(get("/tasks/{id}", 1))
+        mockMvc.perform(get("/tasks/{id}", id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$").value("Task with id = " + testTask.getId() + " not found"));
     }
