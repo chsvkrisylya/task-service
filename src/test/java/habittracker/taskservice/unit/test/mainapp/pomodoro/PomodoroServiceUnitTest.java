@@ -30,7 +30,7 @@ class PomodoroServiceUnitTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -42,8 +42,8 @@ class PomodoroServiceUnitTest {
 
     @Test
     void scheduleTimerTest() throws SchedulerException {
-        Pomodoro pomodoroTimer = new Pomodoro("test", 20, 5, 1);
-        pomodoroService.schedule(new Pomodoro("test", 20, 5, 1));
+        Pomodoro pomodoroTimer = new Pomodoro("test", 20, 5, 10, 15, 1, 4);
+        pomodoroService.schedule(new Pomodoro("test", 20, 5, 10, 15, 1, 4));
         verify(scheduler).scheduleJob(pomodoroTimer.getJob(), pomodoroTimer.getTrigger());
     }
 

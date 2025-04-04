@@ -3,7 +3,7 @@ package habittracker.taskservice.unit.test.mainapp.kafka.dto;
 import habittracker.taskservice.mainapp.kafka.dto.TaskMessage;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class TaskMessageSetterGetterUnitTest {
 
@@ -15,8 +15,8 @@ class TaskMessageSetterGetterUnitTest {
         taskMessage.setTaskDescription("Test Task");
         taskMessage.setStatus("IN_PROGRESS");
 
-        assertEquals("123", taskMessage.getTaskId());
-        assertEquals("Test Task", taskMessage.getTaskDescription());
-        assertEquals("IN_PROGRESS", taskMessage.getStatus());
+        assertThat(taskMessage.getTaskId()).isEqualTo("123");
+        assertThat(taskMessage.getTaskDescription()).isEqualTo("Test Task");
+        assertThat(taskMessage.getStatus()).isEqualTo("IN_PROGRESS");
     }
 }

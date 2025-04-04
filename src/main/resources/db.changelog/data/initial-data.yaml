@@ -18,8 +18,12 @@ databaseChangeLog:
                   name: work_duration
                   type: NUMERIC
               - column:
-                  header: break_duration
-                  name: break_duration
+                  header: break_duration_first
+                  name: break_duration_first
+                  type: NUMERIC
+              - column:
+                  header: break_duration_second
+                  name: break_duration_second
                   type: NUMERIC
               - column:
                   header: n_cycles

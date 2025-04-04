@@ -3,18 +3,18 @@ package habittracker.taskservice.unit.test.mainapp.kafka.dto;
 import habittracker.taskservice.mainapp.kafka.dto.TaskMessage;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class TaskMessageDefaultConstructorUnitTest {
 
     @Test
     void testDefaultConstructor() {
         TaskMessage taskMessage = new TaskMessage();
-        assertNotNull(taskMessage);
-        assertNull(taskMessage.getTaskId());
-        assertNull(taskMessage.getTaskDescription());
-        assertNull(taskMessage.getStatus());
+        assertThat(taskMessage).isNotNull();
+        assertThat(taskMessage.getTaskId()).isNull();
+        assertThat(taskMessage.getTaskDescription()).isNull();
+        assertThat(taskMessage.getStatus()).isNull();
+
     }
 
 }

@@ -50,7 +50,7 @@ class TaskControllerUnitTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -67,7 +67,8 @@ class TaskControllerUnitTest {
         task.setDescription("testDescription1");
         task.setStatus(Status.READY);
         task.setWorkDuration(20);
-        task.setBreakDuration(5);
+        task.setBreakDurationFirst(5);
+        task.setBreakDurationSecond(10);
         task.setNCycles(2);
         task.setUserId(1L);
         expectedTasks = List.of(task);

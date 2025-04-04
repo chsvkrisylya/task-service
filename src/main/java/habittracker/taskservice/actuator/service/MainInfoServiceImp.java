@@ -3,6 +3,7 @@ package habittracker.taskservice.actuator.service;
 import habittracker.taskservice.actuator.controller.ActuatorController;
 import habittracker.taskservice.actuator.entity.MainInfo;
 import habittracker.taskservice.actuator.repository.MainInfoRepository;
+import lombok.Setter;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
+@Setter
 @Service
 public class MainInfoServiceImp implements ActuatorService<MainInfo> {
 

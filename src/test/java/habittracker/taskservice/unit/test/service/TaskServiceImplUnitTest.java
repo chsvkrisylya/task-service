@@ -12,17 +12,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doNothing;
 
 @SpringBootTest(classes = TaskServiceImpl.class)
 class TaskServiceImplUnitTest {
@@ -38,7 +41,7 @@ class TaskServiceImplUnitTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -58,13 +61,12 @@ class TaskServiceImplUnitTest {
     void getAllTasksTest() {
 
         List<Task> expectedTasks = new ArrayList<>(List.of(task1, task2));
-
         when(taskRepository.findAll()).thenReturn(expectedTasks);
         List<Task> actualTasks = taskService.getAllTasks();
-
-        assertEquals(actualTasks, expectedTasks);
+        assertThat(actualTasks).isEqualTo(expectedTasks);
         assertThat(actualTasks, containsInAnyOrder(task1, task2));
         verify(taskRepository).findAll();
+
     }
 
     @Test
@@ -72,8 +74,8 @@ class TaskServiceImplUnitTest {
         Task expectedTask = task1;
         when(taskRepository.findById(1)).thenReturn(Optional.ofNullable(expectedTask));
         Task actualTask = taskService.getTaskById(1);
-        assertEquals(1, task1.getId());
-        assertEquals(actualTask, expectedTask);
+        assertThat(task1.getId()).isEqualTo(1);
+        assertThat(expectedTask).isEqualTo(actualTask);
         verify(taskRepository).findById(1);
     }
 
@@ -82,8 +84,8 @@ class TaskServiceImplUnitTest {
         Task expectedTask = task1;
         when(taskRepository.findTaskByName("testName1")).thenReturn(Optional.ofNullable(expectedTask));
         Task actualTask = taskService.getTaskByName("testName1");
-        assertEquals("testName1", task1.getName());
-        assertEquals(actualTask, expectedTask);
+        assertThat(task1.getName()).isEqualTo("testName1");
+        assertThat(expectedTask).isEqualTo(actualTask);
         verify(taskRepository).findTaskByName("testName1");
     }
 
@@ -96,7 +98,7 @@ class TaskServiceImplUnitTest {
         when(taskRepository.existsById(1)).thenReturn(true);
         when(taskRepository.save(task2)).thenReturn(expectedTask);
         Task actualTask = taskService.updateTask(1, newTask);
-        assertEquals(actualTask, expectedTask);
+        assertThat(actualTask).isEqualTo(expectedTask);
         verify(taskRepository).existsById(1);
         verify(taskRepository).save(task2);
     }
@@ -104,25 +106,67 @@ class TaskServiceImplUnitTest {
     @Test
     void getTaskByIdFailTest() {
         when(taskRepository.findById(3)).thenReturn(Optional.empty());
-        assertThrows(TaskNotFoundException.class, () -> taskService.getTaskById(3), "Task with id = 3 not found");
+        assertThatThrownBy(() -> taskService.getTaskById(3))
+                .isInstanceOf(TaskNotFoundException.class)
+                .hasMessage("Task with id = 3 not found");
     }
 
     @Test
     void getTaskByNameFailTest() {
         when(taskRepository.findTaskByName("name")).thenReturn(Optional.empty());
-        assertThrows(TaskNotFoundException.class, () ->
-                taskService.getTaskByName("name"), "Task with name = name not found");
+        assertThatThrownBy(() -> taskService.getTaskByName("name"))
+                .isInstanceOf(TaskNotFoundException.class)
+                .hasMessage("Task with name = name not found");
     }
 
     @Test
     void updateTaskFailTest() {
         when(taskRepository.existsById(3)).thenReturn(false);
-        assertThrows(TaskNotFoundException.class, () -> taskService.updateTask(3, task1));
+        assertThatThrownBy(() -> taskService.updateTask(3, task1))
+                .isInstanceOf(TaskNotFoundException.class);
     }
 
     @Test
     void deleteTaskFailTest() {
         when(taskRepository.existsById(3)).thenReturn(false);
-        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTaskById(3));
+        assertThatThrownBy(() -> taskService.deleteTaskById(3))
+                .isInstanceOf(TaskNotFoundException.class);
     }
+
+    @Test
+    void saveNewTaskSuccessTest() {
+        Task newTask = TestDataProviderUnitTest.getTask1(); // или создайте новый Task вручную
+        when(taskRepository.save(newTask)).thenReturn(newTask);
+        Task savedTask = taskService.saveTask(newTask);
+        assertThat(savedTask).isEqualTo(newTask);
+        verify(taskRepository).save(newTask);
+    }
+
+    @Test
+    void deleteTaskSuccessTest() {
+        int taskId = task1.getId(); // или укажите конкретный id
+        when(taskRepository.existsById(taskId)).thenReturn(true);
+        taskService.deleteTaskById(taskId);
+        verify(taskRepository).existsById(taskId);
+        verify(taskRepository).deleteById(taskId);
+    }
+
+    @Test
+    void deleteTaskByIdSuccessTest() {
+        int existingTaskId = 1;
+        when(taskRepository.existsById(existingTaskId)).thenReturn(true);
+        doNothing().when(taskRepository).deleteById(existingTaskId);
+        taskService.deleteTaskById(existingTaskId);
+        verify(taskRepository).existsById(existingTaskId);
+        verify(taskRepository).deleteById(existingTaskId);
+    }
+
+    @Test
+    void getAllTasksWhenNoTasksExistTest() {
+        when(taskRepository.findAll()).thenReturn(Collections.emptyList());
+        List<Task> tasks = taskService.getAllTasks();
+        assertThat(tasks).isEmpty();
+        verify(taskRepository).findAll();
+    }
+
 }

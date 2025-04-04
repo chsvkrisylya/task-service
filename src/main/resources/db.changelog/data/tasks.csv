@@ -1,3 +1,3 @@
-"id","name","work_duration","break_duration","n_cycles","pomodoro_count"
-"1","test","25","5","2","2"
+"id","name","description","status","work_duration","break_duration_first","break_duration_second","chill_duration","n_cycles","num_of_cycles_for_chill_period","user_id","pomodoro_count"
+"1","test","test_description","0","25","5","10","15","10","4","0","2"
 

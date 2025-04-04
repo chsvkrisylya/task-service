@@ -1,7 +1,6 @@
 package habittracker.taskservice.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import habittracker.taskservice.mainapp.dto.TaskDTO;
 import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
 import habittracker.taskservice.mainapp.service.TaskServiceImpl;
@@ -31,7 +30,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -79,13 +77,11 @@ class TaskControllerIntegrationTest {
     private Task testTask;
     private Task testTask2;
 
-    private TaskDTO testTaskDTO;
-
     @BeforeAll
     static void localEnv() {
         Startables.deepStart(postgreSQLContainer);
 
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -100,7 +96,6 @@ class TaskControllerIntegrationTest {
         MockitoAnnotations.openMocks(this);
 
         testTask = new Task();
-        testTask.setId(1);
         testTask.setName("Test Task");
         testTask.setCategory("Test Category");
         testTask.setPomodoroCount(1);
@@ -108,17 +103,11 @@ class TaskControllerIntegrationTest {
         testTask.setDescription("Test Description");
 
         testTask2 = new Task();
-        testTask2.setId(2);
         testTask2.setName("Test Task2");
         testTask2.setCategory("Test Category");
         testTask2.setPomodoroCount(2);
         testTask2.setUserId(4L);
         testTask2.setDescription("Test Description");
-
-        testTaskDTO = new TaskDTO();
-        testTaskDTO.setName("Test DTO");
-        testTaskDTO.setDescription("Test Description");
-        testTaskDTO.setUserId(1L);
 
         List<Task> tasks = new ArrayList<>();
         tasks.add(testTask);
@@ -136,7 +125,7 @@ class TaskControllerIntegrationTest {
     void getAllTasks() {
         List<Task> taskList = taskRepository.findAll();
 
-        assertEquals(2, taskList.size());
+        assertThat(taskList).hasSize(2);
         assertThat(taskRepository.findAll()).hasSize(2);
     }
 
@@ -158,7 +147,7 @@ class TaskControllerIntegrationTest {
                 .andExpect(jsonPath("$.name").value("Test DTO"))
                 .andExpect(jsonPath("$.description").value("Test Description"));
         // Проверка, что задача действительно сохранена в базе данных
-        assertEquals(3, taskRepository.count());
+        assertThat(taskRepository.count()).isEqualTo(3);
     }
 
     @Test
@@ -190,11 +179,11 @@ class TaskControllerIntegrationTest {
 
         mockMvc.perform(put("/tasks/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(testTask3)))
+                        .content(objectMapper.writeValueAsString(testTask4)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
-                .andExpect(jsonPath("$.name").value("Test Task3"))
-                .andExpect(jsonPath("$.description").value("Test Description3"));
+                .andExpect(jsonPath("$.name").value(testTask4.getName()))
+                .andExpect(jsonPath("$.description").value(testTask4.getDescription()));
     }
 
     @Test
@@ -202,23 +191,23 @@ class TaskControllerIntegrationTest {
         Task testTask3 = new Task();
         testTask3.setName("Test Task3");
 
-        mockMvc.perform(put("/tasks/{id}", 3)
+        mockMvc.perform(put("/tasks/{id}", 999)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(testTask3)))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$").value("Task with id = " + 3 + " not found"));
+                .andExpect(jsonPath("$").value("Task with id = " + 999 + " not found"));
     }
 
     @Test
     void deleteTask() throws Exception {
-        int id = testTask.getId();
+        int id = taskServiceImpl.saveTask(testTask).getId();
 
         mockMvc.perform(delete("/tasks/{id}", id))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/tasks/{id}", id))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$").value("Task with id = " + testTask.getId() + " not found"));
+                .andExpect(jsonPath("$").value("Task with id = " + id + " not found"));
     }
 
     @Test

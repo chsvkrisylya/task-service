@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -39,7 +39,7 @@ class UIControllerUnitTest {
         mockCategoryManager = mock(CategoryManager.class);
 
         when(mockTimer.getWorkDuration()).thenReturn(25);
-        when(mockTimer.getBreakDuration()).thenReturn(5);
+        when(mockTimer.getBreakDurationFirst()).thenReturn(5);
         when(mockTimer.getNCycles()).thenReturn(4);
 
         task1 = mock(Task.class);
@@ -88,9 +88,9 @@ class UIControllerUnitTest {
         // Вызов метода
         uiController.displayTimer();
 
-        // Проверяем, что методы getWorkDuration, getBreakDuration и getNCycles были вызваны
+        // Проверяем, что методы getWorkDuration, getBreakDurationFirst и getNCycles были вызваны
         verify(mockTimer).getWorkDuration();
-        verify(mockTimer).getBreakDuration();
+        verify(mockTimer).getBreakDurationFirst();
         verify(mockTimer).getNCycles();
     }
 
@@ -140,7 +140,7 @@ class UIControllerUnitTest {
     @Test
     void testRemoveTask() {
 
-        assertTrue(mockTaskManager.getTasks().contains(task1));
+        assertThat(mockTaskManager.getTasks()).contains(task1);
 
         // Вызываем метод удаления
         uiController.removeTaskFromManager(task1);

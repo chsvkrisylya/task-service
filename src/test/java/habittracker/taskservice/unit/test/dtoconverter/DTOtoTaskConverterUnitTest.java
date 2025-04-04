@@ -8,7 +8,7 @@ import habittracker.taskservice.mainapp.utils.DTOtoTask;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class DTOtoTaskConverterUnitTest {
 
@@ -23,7 +23,8 @@ class DTOtoTaskConverterUnitTest {
         task.setDescription("testDescription1");
         task.setStatus(Status.READY);
         task.setWorkDuration(20);
-        task.setBreakDuration(5);
+        task.setBreakDurationFirst(5);
+        task.setBreakDurationSecond(10);
         task.setNCycles(2);
         task.setUserId(1L);
     }
@@ -33,6 +34,6 @@ class DTOtoTaskConverterUnitTest {
         Task expectedTask = task;
         Task actualTask = DTOtoTask.convert(taskDTO);
         expectedTask.setStartDate(actualTask.getStartDate());
-        assertEquals(actualTask, expectedTask);
+        assertThat(expectedTask).isEqualTo(actualTask);
     }
 }

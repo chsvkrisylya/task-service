@@ -5,6 +5,7 @@ import habittracker.taskservice.mainapp.model.task.Status;
 import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.pomodoro.Pomodoro;
 import habittracker.taskservice.mainapp.pomodoro.PomodoroJob;
+import habittracker.taskservice.mainapp.pomodoro.Stage;
 import habittracker.taskservice.mainapp.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,8 +24,8 @@ import org.springframework.kafka.core.KafkaTemplate;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -57,8 +58,8 @@ class PomodoroJobUnitTest {
     void setUp() {
         Task task = new Task(1, "testTask", "Test description", Status.PAUSED, "testCategory",
                 "testTimeAdded", 3, LocalDateTime.now(), LocalDateTime.now(),
-                4, 5, 3, 2L, null);
-        pomodoro = new Pomodoro("Test", 5, 3, 0);
+                4, 5, 4, 4, 3, 4, 2L, null);
+        pomodoro = new Pomodoro("Test", 5, 3, 5, 6, 2, 4);
         jobDataMap = new JobDataMap();
         jobDataMap.put("pomodata", pomodoro);
         
@@ -72,7 +73,9 @@ class PomodoroJobUnitTest {
     @Test
     void shouldIncreasePomodoroCountWhenExecuted() throws JobExecutionException {
         pomodoroJob.execute(jobExecutionContext);
-        assertEquals(1, pomodoro.getCount(), "Pomodoro count should increase by 1 after execution");
+        assertThat(pomodoro.getCount())
+                .withFailMessage("Pomodoro count should increase by 1 after execution")
+                .isEqualTo(1);
     }
     
     @Test
@@ -86,9 +89,8 @@ class PomodoroJobUnitTest {
         // Проверяем, что KafkaTemplate и TaskService не вызывались
         verifyNoInteractions(kafkaTemplate);
         verifyNoInteractions(taskService);
-        
-        // Убеждаемся, что счетчик увеличился
-        assertEquals(2, pomodoro.getCount());
+
+        assertThat(pomodoro.getCount()).isEqualTo(2);
     }
     
     @Test
@@ -99,15 +101,15 @@ class PomodoroJobUnitTest {
         verify(kafkaTemplate).send(eq("pomodoro"), messageCaptor.capture());
         
         TaskMessage capturedMessage = messageCaptor.getValue();
-        assertEquals("1", capturedMessage.getTaskId());
-        assertEquals("Test description", capturedMessage.getTaskDescription());
-        assertEquals("PAUSED", capturedMessage.getStatus());
+        assertThat(capturedMessage.getTaskId()).isEqualTo("1");
+        assertThat(capturedMessage.getStatus()).isEqualTo(Status.PAUSED.name());
+        assertThat(capturedMessage.getTaskDescription()).isEqualTo("Test description");
     }
     
     @Test
     void shouldUpdateTaskWhenStageIsDone() throws JobExecutionException {
+        pomodoro.setStage(Stage.DONE);
         pomodoroJob.execute(jobExecutionContext);
-        
         verify(taskService).updateTask(eq(1), any(Task.class));
     }
     
@@ -115,35 +117,38 @@ class PomodoroJobUnitTest {
     void shouldThrowJobExecutionExceptionIfTomatoIsNull() {
         jobDataMap.clear();
         jobDataMap.put("pomodata", null);
-        
-        assertThrows(JobExecutionException.class, () -> pomodoroJob.execute(jobExecutionContext));
+
+        assertThatThrownBy(() -> pomodoroJob.execute(jobExecutionContext))
+                .isInstanceOf(JobExecutionException.class);
     }
     
     @Test
     void shouldThrowJobExecutionExceptionIfTaskIdCanNotParseToInt() {
         when(jobDetail.getKey()).thenReturn(JobKey.jobKey("sa"));
-        
-        assertThrows(JobExecutionException.class, () -> pomodoroJob.execute(jobExecutionContext));
+
+        assertThatThrownBy(() -> pomodoroJob.execute(jobExecutionContext))
+                .isInstanceOf(JobExecutionException.class);
     }
     
     @Test
     void shouldThrowJobExecutionExceptionIfTaskNotExists() {
         when(jobDetail.getKey()).thenReturn(JobKey.jobKey("2"));
-        
-        assertThrows(JobExecutionException.class, () -> pomodoroJob.execute(jobExecutionContext));
+
+        assertThatThrownBy(() -> pomodoroJob.execute(jobExecutionContext))
+                .isInstanceOf(JobExecutionException.class);
     }
     
     @Test
     void shouldThrowJobExecutionExceptionIfKafkaNotAvailable() {
         doThrow(KafkaException.class).when(kafkaTemplate).send(eq("pomodoro"), any(TaskMessage.class));
-        
-        assertThrows(JobExecutionException.class, () -> pomodoroJob.execute(jobExecutionContext));
-    }
+
+        assertThatThrownBy(() -> pomodoroJob.execute(jobExecutionContext))
+                .isInstanceOf(JobExecutionException.class);    }
     
     @Test
     void shouldThrowJobExecutionExceptionIfTaskServiceFailed() {
         doThrow(IllegalArgumentException.class).when(taskService).updateTask(eq(1), any(Task.class));
-        
-        assertThrows(JobExecutionException.class, () -> pomodoroJob.execute(jobExecutionContext));
-    }
+        pomodoro.setStage(Stage.DONE);
+        assertThatThrownBy(() -> pomodoroJob.execute(jobExecutionContext))
+                .isInstanceOf(JobExecutionException.class);    }
 }

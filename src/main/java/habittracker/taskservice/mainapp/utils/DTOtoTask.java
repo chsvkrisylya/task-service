@@ -17,8 +17,11 @@ public class DTOtoTask {
         task.setDescription(taskDTO.getDescription());
         task.setStatus(Status.READY);
         task.setWorkDuration(taskDTO.getWorkDuration());
-        task.setBreakDuration(taskDTO.getBreakDuration());
+        task.setBreakDurationFirst(taskDTO.getBreakDurationFirst());
+        task.setBreakDurationSecond(taskDTO.getBreakDurationSecond());
+        task.setChillDuration(taskDTO.getChillDuration());
         task.setNCycles(taskDTO.getNCycles());
+        task.setNumOfCyclesForChillPeriod(taskDTO.getNumOfCyclesForChillPeriod());
         task.setStartDate(LocalDateTime.now());
         task.setUserId(taskDTO.getUserId());
         task.setPomodoroCount(taskDTO.getPomodoroCount());

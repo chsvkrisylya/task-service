@@ -15,8 +15,11 @@ public class TaskDTO {
     private String name;
     private String description;
     private int workDuration;
-    private int breakDuration;
+    private int breakDurationFirst;
+    private int breakDurationSecond;
+    private int chillDuration;
     private int nCycles;
+    private int numOfCyclesForChillPeriod;
     private Long userId;
     private int pomodoroCount;
 }

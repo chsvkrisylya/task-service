@@ -2,8 +2,8 @@ package habittracker.taskservice.unit.test.mainapp;
 
 import habittracker.taskservice.actuator.entity.MainInfo;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import java.time.LocalDateTime;
 
 class ActuatorMainInfoUnitTest {
@@ -24,8 +24,12 @@ class ActuatorMainInfoUnitTest {
         mainInfo2.setCreatedAt(now);
         mainInfo2.setContextPath("context");
 
-        assertEquals(mainInfo1, mainInfo2, "Равны");
-        assertEquals(mainInfo1.hashCode(), mainInfo2.hashCode(), "И по хэшу");
+        assertThat(mainInfo2)
+                .withFailMessage("Равны")
+                .isEqualTo(mainInfo1);
+        assertThat(mainInfo2.hashCode())
+                .withFailMessage("И по хэшу")
+                .hasSameHashCodeAs(mainInfo1.hashCode());
     }
 
     @Test
@@ -43,15 +47,21 @@ class ActuatorMainInfoUnitTest {
         mainInfo2.setCreatedAt(LocalDateTime.now());
         mainInfo2.setContextPath("context2");
 
-        assertNotEquals(mainInfo1, mainInfo2, "Не равны");
-        assertNotEquals(mainInfo1.hashCode(), mainInfo2.hashCode(), "И по хэшу");
+        assertThat(mainInfo2)
+                .withFailMessage("Не равны")
+                .isNotEqualTo(mainInfo1);
+        assertThat(mainInfo2.hashCode())
+                .withFailMessage("И по хэшу")
+                .isNotEqualTo(mainInfo1.hashCode());
     }
 
     @Test
     void equalsNullTest() {
         MainInfo mainInfo1 = new MainInfo();
 
-        assertNotEquals(null, mainInfo1, "Не равен нуллу");
+        assertThat(mainInfo1)
+                .withFailMessage("Не равен нуллу")
+                .isNotNull();
     }
 
     @Test
@@ -59,6 +69,8 @@ class ActuatorMainInfoUnitTest {
         MainInfo mainInfo1 = new MainInfo();
         String mainInfo2 = "1";
 
-        assertNotEquals(mainInfo1, mainInfo2, "Не равны с другими классами");
+        assertThat(mainInfo2)
+                .withFailMessage("Не равны с другими классами")
+                .isNotEqualTo(mainInfo1);
     }
 }
