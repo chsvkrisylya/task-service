@@ -26,23 +26,33 @@ public class Pomodoro implements Serializable {
     @Getter
     private long count = 0;
     private int cycleCount = 0;
-    private int workDuration = 25;
-    private int breakDuration = 5;
+    private int workDuration; // Время работы в минутах
+    private int breakDurationFirst; // Первый перерыв
+    private int breakDurationSecond; // Второй перерыв (если выбран. Смотри флаг twoPartBreak)
+    private boolean twoPartBreak; // Флаг: одно- или двухкомпонентный перерыв
+    private int chillDuration;
+    private int numOfCyclesForChillPeriod;
     private final int nCycles;
+
     @Getter
     private Stage stage = Stage.WORK;
-
+    private int countOfChillPeriod = 0;
     private final String name;
     private final JobDataMap dataMap = new JobDataMap();
     private long startTime;
     private boolean isRunning;
     private transient Logger logger = LoggerFactory.getLogger(Pomodoro.class.getName());
 
-    public Pomodoro(String name, int workDuration, int breakDuration, int nCycles) {
+    public Pomodoro(String name, int workDuration,
+                    int breakDurationFirst, int breakDurationSecond,
+                    int chillDuration, int nCycles, int numOfCyclesForChillPeriod) {
         this.name = name;
         this.workDuration = workDuration;
-        this.breakDuration = breakDuration;
+        this.breakDurationFirst = breakDurationFirst;
+        this.breakDurationSecond = breakDurationSecond;
+        this.chillDuration = chillDuration;
         this.nCycles = nCycles;
+        this.numOfCyclesForChillPeriod = numOfCyclesForChillPeriod;
         this.dataMap.put("pomodata", this);
     }
 
@@ -52,22 +62,97 @@ public class Pomodoro implements Serializable {
      * обнуляет счётчик и переводит стадию в следующую.
      */
     public void increase() {
+        handleWorkStage();
+        handleCompletion();
+        handleBreakStages();
+        logger.debug("Current count: {}", count++);
+    }
+
+    /**
+     * метод для перевода стадии из рабочего процесса, в стадию первый перерыв или на отдых
+     */
+    private void handleWorkStage() {
         if (stage == Stage.WORK && count >= workDuration) {
-            stage = Stage.BREAK;
-            logger.debug("Switching to BREAK stage"); // Debug-level log for stage change
+            if (shouldSwitchToChill()) {
+                switchToChill();
+            } else {
+                switchToFirstBreak();
+            }
             count = 0;
             cycleCount++;
         }
-        if (cycleCount >= nCycles) {
-            logger.info("All cycles completed"); // Info-level log for completion
+    }
+
+    /**
+     * Реализация проверки перехода на стадию отдых
+     */
+    private boolean shouldSwitchToChill() {
+        return numOfCyclesForChillPeriod != 0
+                && cycleCount / numOfCyclesForChillPeriod >= 1 + countOfChillPeriod;
+    }
+
+    /**
+     * метод перехода на стадию отдых
+     */
+    private void switchToChill() {
+        stage = Stage.CHILL;
+        countOfChillPeriod++;
+        logger.debug("Switching to CHILL stage");
+    }
+
+    /**
+     * метод перехода на стадию первый перерыв
+     */
+    private void switchToFirstBreak() {
+        stage = Stage.FIRST_BREAK;
+        logger.debug("Switching to BREAK stage");
+    }
+
+    /**
+     * метод обработки перехода настадию завершено, если выполнено необходимое количество циклов
+     * и стадия была в работе или отдых
+     */
+    private void handleCompletion() {
+        if (cycleCount >= nCycles && (stage == Stage.WORK || stage == Stage.CHILL)) {
+            logger.info("All cycles completed");
             stage = Stage.DONE;
         }
-        if (cycleCount < nCycles && stage == Stage.BREAK && count >= breakDuration) {
-            stage = Stage.WORK;
-            logger.debug("Switching to WORK stage"); // Debug-level log for stage change
-            count = 0;
+    }
+
+    /**
+     * метод обработки перехода на метод двух или одно компонентного перерыва
+     */
+    private void handleBreakStages() {
+        if (cycleCount < nCycles) {
+            if (twoPartBreak) {
+                handleTwoPartBreak();
+            } else {
+                handleSinglePartBreak();
+            }
         }
-        logger.debug("Current count: {}", count++); // Debug-level log for count value
+    }
+
+    /**
+     * метод выполняет логику двух компонентного перерыва
+     */
+    private void handleTwoPartBreak() {
+        if (stage == Stage.FIRST_BREAK && count >= breakDurationFirst) {
+            stage = Stage.SECOND_BREAK;
+            logger.debug("Switching to SECOND_BREAK stage");
+        } else if (stage == Stage.SECOND_BREAK && count >= breakDurationSecond) {
+            stage = Stage.WORK;
+            logger.debug("Switching to WORK stage");
+        }
+    }
+
+    /**
+     * метод выполняет логику одно компонентного перерыва
+     */
+    private void handleSinglePartBreak() {
+        if (stage == Stage.FIRST_BREAK && count >= breakDurationFirst) {
+            stage = Stage.WORK;
+            logger.debug("Switching to WORK stage");
+        }
     }
 
     /**
@@ -93,7 +178,10 @@ public class Pomodoro implements Serializable {
                 .startNow()
                 .withSchedule(simpleSchedule()
                         .withIntervalInSeconds(1)
-                        .withRepeatCount(nCycles * workDuration + (nCycles - 1) * breakDuration))
+                        .withRepeatCount(((numOfCyclesForChillPeriod == 0) || (chillDuration == 0))
+                                ? nCycles * workDuration + (nCycles - 1) * breakDurationFirst : nCycles * workDuration
+                                + (nCycles - 1) * breakDurationFirst
+                                + nCycles / numOfCyclesForChillPeriod * (chillDuration - breakDurationFirst)))
                 .build();
     }
 
@@ -124,12 +212,12 @@ public class Pomodoro implements Serializable {
             return false;
         }
         Pomodoro pomodoro = (Pomodoro) o;
-        return workDuration == pomodoro.workDuration && breakDuration == pomodoro
-                .breakDuration && nCycles == pomodoro.nCycles && Objects.equals(name, pomodoro.name);
+        return workDuration == pomodoro.workDuration && breakDurationFirst == pomodoro
+                .breakDurationFirst && nCycles == pomodoro.nCycles && Objects.equals(name, pomodoro.name);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, workDuration, breakDuration, nCycles);
+        return Objects.hash(name, workDuration, breakDurationFirst, nCycles);
     }
 }

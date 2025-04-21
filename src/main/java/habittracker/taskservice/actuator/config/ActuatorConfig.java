@@ -13,6 +13,7 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.web.client.RestTemplate;
 
 import javax.sql.DataSource;
 
@@ -38,7 +39,7 @@ public class ActuatorConfig {
 
     @Bean(name = "liquibaseActuatorInfo")
     public SpringLiquibase liquibaseActuatorInfo(@Qualifier("actuatorInfoDataSource")
-                                                     DataSource actuatorInfoDataSource) {
+                                                 DataSource actuatorInfoDataSource) {
         SpringLiquibase liquibase = new SpringLiquibase();
         liquibase.setDataSource(actuatorInfoDataSource);
         liquibase.setChangeLog("classpath:/actuator/changelog.yaml");
@@ -63,4 +64,8 @@ public class ActuatorConfig {
         return new JpaTransactionManager(actuatorInfoEntityManagerFactory);
     }
 
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
 }

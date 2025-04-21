@@ -1,0 +1,2 @@
+id,name,description,status,start_date,stop_date,work_duration,break_duration_first,break_duration_second,n_cycles,user_id,pomodoro_count,time_added,category,num_of_cycles_for_chill_period,chill_duration
+1,"test task","test task",0,"2023-10-01 10:00:00","2023-10-01 12:00:00",25,5,10,4,1,0,"2023-10-01 09:00:00","Work",2,15

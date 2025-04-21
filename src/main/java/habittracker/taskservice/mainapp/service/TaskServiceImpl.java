@@ -1,8 +1,8 @@
 package habittracker.taskservice.mainapp.service;
 
 import habittracker.taskservice.mainapp.exception.TaskNotFoundException;
-import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
+import habittracker.taskservice.mainapp.model.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;

@@ -8,6 +8,7 @@ import habittracker.taskservice.actuator.service.MainInfoServiceImp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,8 +21,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -37,6 +38,7 @@ class MainInfoServiceImpUnitTest {
     @Mock
     private ActuatorController actuatorControllerMock;
 
+    @InjectMocks
     private MainInfoServiceImp mainInfoServiceTest;
     private final Clock fixedClock = Clock.fixed(Instant.parse("2023-10-10T12:00:00Z"), ZoneId.systemDefault());
     private static final long SECONDS = 300L;
@@ -83,7 +85,7 @@ class MainInfoServiceImpUnitTest {
 
         List<MainInfo> result = mainInfoServiceTest.getInfo(SECONDS);
 
-        assertEquals(expectedMainInfoList, result);
+        assertThat(result).isEqualTo(expectedMainInfoList);
         verify(mainInfoRepositoryMock).findAllWithCreatedAtBefore(expectedTimestamp);
     }
 
@@ -91,10 +93,10 @@ class MainInfoServiceImpUnitTest {
     void getInfoWhenSecondsIsNullShouldThrowException() {
         Long invalidSeconds = null;
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                mainInfoServiceTest.getInfo(invalidSeconds));
+        assertThatThrownBy(() -> mainInfoServiceTest.getInfo(invalidSeconds))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Seconds cannot be null");
 
-        assertEquals("Seconds cannot be null", exception.getMessage());
         verify(mainInfoRepositoryMock, never()).findAllWithCreatedAtBefore(any());
     }
 
@@ -102,10 +104,10 @@ class MainInfoServiceImpUnitTest {
     void getInfoWhenSecondsIsNegativeShouldThrowException() {
         Long invalidSeconds = -SECONDS;
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                mainInfoServiceTest.getInfo(invalidSeconds));
+        assertThatThrownBy(() -> mainInfoServiceTest.getInfo(invalidSeconds))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Seconds cannot be negative");
 
-        assertEquals("Seconds cannot be negative", exception.getMessage());
         verify(mainInfoRepositoryMock, never()).findAllWithCreatedAtBefore(any());
     }
 
@@ -118,7 +120,7 @@ class MainInfoServiceImpUnitTest {
 
         List<MainInfo> result = mainInfoServiceTest.getInfo(SECONDS);
 
-        assertEquals(Collections.emptyList(), result);
+        assertThat(result).isEmpty();
         verify(mainInfoRepositoryMock).findAllWithCreatedAtBefore(expectedTimestamp);
     }
 

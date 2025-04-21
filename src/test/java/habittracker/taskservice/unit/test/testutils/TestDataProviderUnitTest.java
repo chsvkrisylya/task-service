@@ -7,8 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 public class TestDataProviderUnitTest {
 
@@ -16,47 +15,50 @@ public class TestDataProviderUnitTest {
     void testGetTask1() {
         Task task = getTask1();
 
-        assertNotNull(task);
-        assertEquals(1, task.getId());
-        assertEquals("testDescription1", task.getDescription());
-        assertEquals("testName1", task.getName());
-        assertEquals(Status.STARTED, task.getStatus());
-        assertEquals(20, task.getWorkDuration());
-        assertEquals(5, task.getBreakDuration());
-        assertEquals(2, task.getNCycles());
-        assertEquals(LocalDateTime.parse("2024-10-13T00:00:00.000"), task.getStartDate());
-        assertEquals(LocalDateTime.parse("2024-10-13T00:00:00.000"), task.getStopDate());
-        assertEquals(1L, task.getUserId());
+        assertThat(task).isNotNull();
+        assertThat(task.getId()).isEqualTo(1);
+        assertThat(task.getDescription()).isEqualTo("testDescription1");
+        assertThat(task.getName()).isEqualTo("testName1");
+        assertThat(task.getStatus()).isEqualTo(Status.STARTED);
+        assertThat(task.getWorkDuration()).isEqualTo(20);
+        assertThat(task.getBreakDurationFirst()).isEqualTo(5);
+        assertThat(task.getBreakDurationSecond()).isEqualTo(10);
+        assertThat(task.getNCycles()).isEqualTo(2);
+        assertThat(task.getStartDate()).isEqualTo(LocalDateTime.parse("2024-10-13T00:00:00.000"));
+        assertThat(task.getStopDate()).isEqualTo(LocalDateTime.parse("2024-10-13T00:00:00.000"));
+        assertThat(task.getUserId()).isEqualTo(1L);
     }
 
     @Test
     void testGetTask2() {
         Task task = getTask2();
 
-        assertNotNull(task);
-        assertEquals(2, task.getId());
-        assertEquals("testDescription2", task.getDescription());
-        assertEquals("testName2", task.getName());
-        assertEquals(Status.STOPPED, task.getStatus());
-        assertEquals(20, task.getWorkDuration());
-        assertEquals(5, task.getBreakDuration());
-        assertEquals(3, task.getNCycles());
-        assertEquals(LocalDateTime.parse("2024-10-13T00:00:00.000"), task.getStartDate());
-        assertEquals(LocalDateTime.parse("2024-10-13T00:00:00.000"), task.getStopDate());
-        assertEquals(2L, task.getUserId());
+        assertThat(task).isNotNull();
+        assertThat(task.getId()).isEqualTo(2);
+        assertThat(task.getDescription()).isEqualTo("testDescription2");
+        assertThat(task.getName()).isEqualTo("testName2");
+        assertThat(task.getStatus()).isEqualTo(Status.STOPPED);
+        assertThat(task.getWorkDuration()).isEqualTo(20);
+        assertThat(task.getBreakDurationFirst()).isEqualTo(5);
+        assertThat(task.getBreakDurationSecond()).isEqualTo(10);
+        assertThat(task.getNCycles()).isEqualTo(3);
+        assertThat(task.getStartDate()).isEqualTo(LocalDateTime.parse("2024-10-13T00:00:00.000"));
+        assertThat(task.getStopDate()).isEqualTo(LocalDateTime.parse("2024-10-13T00:00:00.000"));
+        assertThat(task.getUserId()).isEqualTo(2L);
     }
 
     @Test
     void testGetDTO() {
         TaskDTO taskDTO = getDTO();
 
-        assertNotNull(taskDTO);
-        assertEquals("testName1", taskDTO.getName());
-        assertEquals("testDescription1", taskDTO.getDescription());
-        assertEquals(20, taskDTO.getWorkDuration());
-        assertEquals(5, taskDTO.getBreakDuration());
-        assertEquals(2, taskDTO.getNCycles());
-        assertEquals(1L, taskDTO.getUserId());
+        assertThat(taskDTO).isNotNull();
+        assertThat(taskDTO.getName()).isEqualTo("testName1");
+        assertThat(taskDTO.getDescription()).isEqualTo("testDescription1");
+        assertThat(taskDTO.getWorkDuration()).isEqualTo(20);
+        assertThat(taskDTO.getBreakDurationFirst()).isEqualTo(5);
+        assertThat(taskDTO.getBreakDurationSecond()).isEqualTo(10);
+        assertThat(taskDTO.getNCycles()).isEqualTo(2);
+        assertThat(taskDTO.getUserId()).isEqualTo(1L);
     }
 
     // Вспомогательные методы
@@ -67,7 +69,8 @@ public class TestDataProviderUnitTest {
         task.setName("testName1");
         task.setStatus(Status.STARTED);
         task.setWorkDuration(20);
-        task.setBreakDuration(5);
+        task.setBreakDurationFirst(5);
+        task.setBreakDurationSecond(10);
         task.setNCycles(2);
         task.setStartDate(LocalDateTime.parse("2024-10-13T00:00:00.000"));
         task.setStopDate(LocalDateTime.parse("2024-10-13T00:00:00.000"));
@@ -82,7 +85,8 @@ public class TestDataProviderUnitTest {
         task.setName("testName2");
         task.setStatus(Status.STOPPED);
         task.setWorkDuration(20);
-        task.setBreakDuration(5);
+        task.setBreakDurationFirst(5);
+        task.setBreakDurationSecond(10);
         task.setNCycles(3);
         task.setStartDate(LocalDateTime.parse("2024-10-13T00:00:00.000"));
         task.setStopDate(LocalDateTime.parse("2024-10-13T00:00:00.000"));
@@ -95,7 +99,8 @@ public class TestDataProviderUnitTest {
         taskDTO.setName("testName1");
         taskDTO.setDescription("testDescription1");
         taskDTO.setWorkDuration(20);
-        taskDTO.setBreakDuration(5);
+        taskDTO.setBreakDurationFirst(5);
+        taskDTO.setBreakDurationSecond(10);
         taskDTO.setNCycles(2);
         taskDTO.setUserId(1L);
         return taskDTO;

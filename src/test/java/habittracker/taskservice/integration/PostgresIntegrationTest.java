@@ -47,7 +47,7 @@ class PostgresIntegrationTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -104,7 +104,8 @@ class PostgresIntegrationTest {
                 .name("Test Task")
                 .description("Test Description")
                 .workDuration(60)
-                .breakDuration(15)
+                .breakDurationFirst(5)
+                .breakDurationSecond(10)
                 .nCycles(5)
                 .userId(1L)
                 .build();
@@ -113,7 +114,8 @@ class PostgresIntegrationTest {
         task.setName(taskDTO.getName());
         task.setDescription(taskDTO.getDescription());
         task.setWorkDuration(taskDTO.getWorkDuration());
-        task.setBreakDuration(taskDTO.getBreakDuration());
+        task.setBreakDurationFirst(taskDTO.getBreakDurationFirst());
+        task.setBreakDurationSecond(taskDTO.getBreakDurationSecond());
         task.setNCycles(taskDTO.getNCycles());
         task.setUserId(taskDTO.getUserId());
         task.setStatus(Status.READY);

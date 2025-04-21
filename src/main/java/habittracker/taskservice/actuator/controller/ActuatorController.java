@@ -1,6 +1,8 @@
 package habittracker.taskservice.actuator.controller;
 
 import habittracker.taskservice.actuator.dto.ServiceInfoResponse;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,25 +14,37 @@ import org.springframework.web.client.RestTemplate;
 @RequestMapping("/actuator")
 public class ActuatorController {
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+    private String actuatorUrl;
 
     @Value("${TASK_SERVICE_ACTUATOR_PORT}")
     private String actuatorPort;
 
+    @Autowired
+    public ActuatorController(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
+
+    @PostConstruct
+    public void init() {
+        actuatorUrl = "http://localhost:" + actuatorPort + "/actuator/info";
+    }
+
     @GetMapping("/info")
     public ServiceInfoResponse getServiceInfo() {
-        String actuatorUrl = "http://localhost:" + actuatorPort + "/actuator/info";
-
-        ResponseEntity<ServiceInfoResponse> response = restTemplate.getForEntity(actuatorUrl,
-                ServiceInfoResponse.class);
+        ResponseEntity<ServiceInfoResponse> response =
+                restTemplate.getForEntity(actuatorUrl, ServiceInfoResponse.class);
 
         ServiceInfoResponse serviceInfoResponse = response.getBody();
         if (serviceInfoResponse == null) {
             throw new IllegalStateException("Service info response is null");
         }
 
-        String uptime = serviceInfoResponse.getMetrics().getUptime();
+        if (serviceInfoResponse.getMetrics() == null) {
+            throw new IllegalStateException("Metrics are null");
+        }
 
+        String uptime = serviceInfoResponse.getMetrics().getUptime();
         try {
             double uptimeInSeconds = Double.parseDouble(uptime);
             double uptimeInMinutes = uptimeInSeconds / 60;
@@ -39,6 +53,6 @@ public class ActuatorController {
         } catch (NumberFormatException e) {
             serviceInfoResponse.getMetrics().setUptime("Invalid uptime format");
         }
-        return response.getBody();
+        return serviceInfoResponse;
     }
 }

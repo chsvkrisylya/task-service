@@ -63,11 +63,20 @@ public class Task {
     @Column(name = "work_duration")
     private int workDuration;
 
-    @Column(name = "break_duration")
-    private int breakDuration;
+    @Column(name = "break_duration_first")
+    private int breakDurationFirst;
+
+    @Column(name = "break_duration_second")
+    private int breakDurationSecond;
+
+    @Column(name = "chill_duration")
+    private int chillDuration;
 
     @Column(name = "n_cycles")
     private int nCycles;
+
+    @Column(name = "num_of_cycles_for_chill_period")
+    private int numOfCyclesForChillPeriod;
 
     @Column(name = "user_id")
     private Long userId;
@@ -76,6 +85,4 @@ public class Task {
     @JsonManagedReference
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pomodoro> pomodoros = new ArrayList<>();
-
-
 }

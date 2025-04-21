@@ -8,6 +8,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.support.Acknowledgment;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.mock;
@@ -25,7 +26,9 @@ class KafkaConsumerServiceUnitTest {
             KafkaConsumerService kafkaConsumerService = new KafkaConsumerService();
             TaskMessage taskMessage = new TaskMessage("1", "Test Task", "IN_PROGRESS");
 
-            kafkaConsumerService.consume(taskMessage);
+            Acknowledgment ack = mock(Acknowledgment.class);
+
+            kafkaConsumerService.consume(taskMessage, ack);
 
             verify(mockLogger).info("Received message: {}", taskMessage);
         }

@@ -1,7 +1,6 @@
 package habittracker.taskservice.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import habittracker.taskservice.mainapp.dto.TaskDTO;
 import habittracker.taskservice.mainapp.exception.TaskNotFoundException;
 import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
@@ -31,7 +30,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -73,13 +71,11 @@ class TaskServiceImplIntegrationTest {
     private Task testTask;
     private Task testTask2;
 
-    private TaskDTO testTaskDTO;
-
     @BeforeAll
     static void localEnv() {
         Startables.deepStart(postgreSQLContainer);
 
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -104,11 +100,6 @@ class TaskServiceImplIntegrationTest {
         testTask2.setPomodoroCount(2);
         testTask2.setUserId(4L);
         testTask2.setDescription("Test Description");
-
-        testTaskDTO = new TaskDTO();
-        testTaskDTO.setName("Test DTO");
-        testTaskDTO.setDescription("Test Description");
-        testTaskDTO.setUserId(1L);
 
         List<Task> tasks = new ArrayList<>();
         tasks.add(testTask);
@@ -138,7 +129,7 @@ class TaskServiceImplIntegrationTest {
         testTask3.setDescription("Test Description3");
         Task savedTask = taskService.saveTask(testTask3);
 
-        assertEquals(3, taskRepository.count());
+        assertThat(taskRepository.count()).isEqualTo(3);
 
         assertThat(savedTask).isNotNull();
         assertThat(savedTask.getName()).isEqualTo("Test Task3");
@@ -151,10 +142,11 @@ class TaskServiceImplIntegrationTest {
 
     @Test
     void getTaskById() {
-        Task task = taskService.getTaskById(testTask.getId());
+        int id = taskService.saveTask(testTask).getId();
+        Task task = taskService.getTaskById(id);
 
         assertThat(task).isNotNull();
-        assertThat(task.getId()).isEqualTo(testTask.getId());
+        assertThat(task.getId()).isEqualTo(id);
         assertThat(task.getName()).isEqualTo("Test Task");
         assertThat(task.getDescription()).isEqualTo("Test Description");
     }
@@ -189,20 +181,21 @@ class TaskServiceImplIntegrationTest {
 
     @Test
     void updateTask() {
+        int id = taskService.saveTask(testTask).getId();
         Task newTask = new Task();
         newTask.setName("New Task");
         newTask.setDescription("New Task Description");
 
-        Task result = taskService.updateTask(testTask.getId(), newTask);
+        Task result = taskService.updateTask(id, newTask);
 
         // Проверка результатов
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(testTask.getId());
+        assertThat(result.getId()).isEqualTo(id);
         assertThat(result.getName()).isEqualTo("New Task");
         assertThat(result.getDescription()).isEqualTo("New Task Description");
 
         // Проверка, что задача обновлена в репозитории
-        Task foundTask = taskRepository.findById(testTask.getId()).orElse(null);
+        Task foundTask = taskRepository.findById(id).orElse(null);
         assertThat(foundTask).isNotNull();
         assertThat(foundTask.getName()).isEqualTo("New Task");
         assertThat(foundTask.getDescription()).isEqualTo("New Task Description");
@@ -218,7 +211,8 @@ class TaskServiceImplIntegrationTest {
 
     @Test
     void deleteTaskById() {
-        taskService.deleteTaskById(testTask.getId());
+        int id = taskService.saveTask(testTask).getId();
+        taskService.deleteTaskById(id);
 
         assertThat(taskRepository.count()).isEqualTo(1);
         assertThat(taskRepository.findAll()).isNotEmpty();

@@ -66,7 +66,7 @@ public class UIController {
      */
     public void displayTimer() {
         int workDuration = timer.getWorkDuration();
-        int breakDuration = timer.getBreakDuration();
+        int breakDuration = timer.getBreakDurationFirst();
         int nCycles = timer.getNCycles();
 
         String timerInfo = String.format("Работа: %d минут, Перерыв: %d минут, Циклы: %d",

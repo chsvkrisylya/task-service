@@ -5,7 +5,7 @@ import habittracker.taskservice.mainapp.kafka.dto.TaskMessage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class TaskMessageSerializationUnitTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -25,8 +25,8 @@ class TaskMessageSerializationUnitTest {
         String json = "{\"taskId\":\"123\",\"taskDescription\":\"Test Task\",\"status\":\"IN_PROGRESS\"}";
         TaskMessage taskMessage = objectMapper.readValue(json, TaskMessage.class);
         Assertions.assertNotNull(taskMessage);
-        assertEquals("123", taskMessage.getTaskId());
-        assertEquals("Test Task", taskMessage.getTaskDescription());
-        assertEquals("IN_PROGRESS", taskMessage.getStatus());
+        assertThat(taskMessage.getTaskId()).isEqualTo("123");
+        assertThat(taskMessage.getTaskDescription()).isEqualTo("Test Task");
+        assertThat(taskMessage.getStatus()).isEqualTo("IN_PROGRESS");
     }
 }

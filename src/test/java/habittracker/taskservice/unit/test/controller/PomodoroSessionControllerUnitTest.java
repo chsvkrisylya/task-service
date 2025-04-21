@@ -46,7 +46,7 @@ class PomodoroSessionControllerUnitTest {
 
     @BeforeAll
     static void loadEnv() {
-        String dotenvPath = new File(System.getProperty("user.dir")).getPath();
+        String dotenvPath = System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
@@ -63,7 +63,8 @@ class PomodoroSessionControllerUnitTest {
         task.setDescription("testDescription1");
         task.setStatus(Status.READY);
         task.setWorkDuration(20);
-        task.setBreakDuration(5);
+        task.setBreakDurationFirst(5);
+        task.setBreakDurationSecond(10);
         task.setNCycles(2);
         task.setUserId(1L);
     }
@@ -77,7 +78,7 @@ class PomodoroSessionControllerUnitTest {
         verify(taskService).getTaskById(0);
         task.setStatus(Status.STARTED);
         verify(taskService).updateTask(0, task);
-        verify(pomodoroService).schedule(new Pomodoro("testName1", 20, 5, 2));
+        verify(pomodoroService).schedule(new Pomodoro("testName1", 20, 5, 10, 15, 2, 4));
     }
 
     @Test

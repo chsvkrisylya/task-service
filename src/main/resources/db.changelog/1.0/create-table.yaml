@@ -43,7 +43,12 @@ databaseChangeLog:
               - column:
                   constraints:
 #                    nullable: false
-                  name: break_duration
+                  name: break_duration_first
+                  type: INT
+              - column:
+                  constraints:
+#                    nullable: false
+                  name: break_duration_second
                   type: INT
               - column:
                   constraints:
@@ -113,3 +118,22 @@ databaseChangeLog:
             referencedTableName: task
             referencedColumnNames: id
             constraintName: fk_pomodoro_task
+  - changeSet:
+      id: 6
+      author: Zharkov
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - columnExists:
+                tableName: task
+                columnName: num_of_cycles_for_chill_period
+      changes:
+        - addColumn:
+            tableName: task
+            columns:
+              - column:
+                  name: num_of_cycles_for_chill_period
+                  type: INT
+              - column:
+                  name: chill_duration
+                  type: INT

@@ -68,8 +68,11 @@ public class PomodoroSessionController {
             Pomodoro timer = new Pomodoro(
                     task.getName(),
                     task.getWorkDuration(),
-                    task.getBreakDuration(),
-                    task.getNCycles());
+                    task.getBreakDurationFirst(),
+                    task.getBreakDurationSecond(),
+                    task.getChillDuration(),
+                    task.getNCycles(),
+                    task.getNumOfCyclesForChillPeriod());
             pomodoroService.schedule(timer);
             taskService.updateTask(id, task);
             log.info(STATUS_UPDATED_LOG, task.getStatus());

@@ -5,8 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 class ActuatorMetricsUnitTest {
 
     @Test
@@ -31,8 +30,12 @@ class ActuatorMetricsUnitTest {
         metrics1.setLastCommit("LastCommit");
         metrics2.setLastCommit("LastCommit");
 
-        assertEquals(metrics1, metrics2, "Объекты должны быть равны");
-        assertEquals(metrics1.hashCode(), metrics2.hashCode(), "И по хэшкоду");
+        assertThat(metrics2)
+                .withFailMessage("Объекты должны быть равны")
+                .isEqualTo(metrics1);
+        assertThat(metrics2.hashCode())
+                .withFailMessage("И по хэшкоду")
+                .hasSameHashCodeAs(metrics1.hashCode());
     }
 
     @Test
@@ -56,8 +59,12 @@ class ActuatorMetricsUnitTest {
         metrics1.setLastCommit("LastCommit");
         metrics2.setLastCommit("LastCommit2");
 
-        assertNotEquals(metrics1, metrics2, "Не равны");
-        assertNotEquals(metrics1.hashCode(), metrics2.hashCode(), "И по хэшкоду не равны");
+        assertThat(metrics2)
+                .withFailMessage("Не равны")
+                .isNotEqualTo(metrics1);
+        assertThat(metrics2.hashCode())
+                .withFailMessage("И по хэшкоду не равны")
+                .isNotEqualTo(metrics1.hashCode());
     }
 
     @Test
@@ -72,7 +79,9 @@ class ActuatorMetricsUnitTest {
         metrics1.setLastCommit("LastCommit");
         metrics1.setBuildVersion("BuildVersion");
 
-        assertNotEquals(null, metrics1, "Не равен нуллу");
+        assertThat(metrics1)
+                .withFailMessage("Не равен нуллу")
+                .isNotNull();
     }
 
     @Test
@@ -80,6 +89,8 @@ class ActuatorMetricsUnitTest {
         Metrics metrics1 = new Metrics();
         String metrics2 = "metrics2";
 
-        assertNotEquals(metrics1, metrics2, "Не равен с другим классом");
+        assertThat(metrics2)
+                .withFailMessage("Не равен с другим классом")
+                .isNotEqualTo(metrics1);
     }
 }

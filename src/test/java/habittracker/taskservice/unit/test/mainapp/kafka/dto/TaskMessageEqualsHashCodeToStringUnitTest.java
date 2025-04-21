@@ -3,10 +3,7 @@ package habittracker.taskservice.unit.test.mainapp.kafka.dto;
 import habittracker.taskservice.mainapp.kafka.dto.TaskMessage;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 class TaskMessageEqualsHashCodeToStringUnitTest {
     @Test
@@ -15,11 +12,11 @@ class TaskMessageEqualsHashCodeToStringUnitTest {
         TaskMessage taskMessage2 = new TaskMessage("123", "Test Task", "IN_PROGRESS");
         TaskMessage taskMessage3 = new TaskMessage("124", "Another Task", "COMPLETED");
 
-        assertEquals(taskMessage1, taskMessage2);
-        assertNotEquals(taskMessage1, taskMessage3);
+        assertThat(taskMessage2).isEqualTo(taskMessage1);
+        assertThat(taskMessage3).isNotEqualTo(taskMessage1);
 
-        assertEquals(taskMessage1.hashCode(), taskMessage2.hashCode());
-        assertNotEquals(taskMessage1.hashCode(), taskMessage3.hashCode());
+        assertThat(taskMessage2.hashCode()).hasSameHashCodeAs(taskMessage1.hashCode());
+        assertThat(taskMessage3.hashCode()).isNotEqualTo(taskMessage1.hashCode());
     }
 
     @Test
@@ -27,9 +24,9 @@ class TaskMessageEqualsHashCodeToStringUnitTest {
         TaskMessage taskMessage = new TaskMessage("123", "Test Task", "IN_PROGRESS");
         String result = taskMessage.toString();
 
-        assertNotNull(result);
-        assertTrue(result.contains("123"));
-        assertTrue(result.contains("Test Task"));
-        assertTrue(result.contains("IN_PROGRESS"));
+        assertThat(result).isNotNull();
+        assertThat(result).contains("123");
+        assertThat(result).contains("Test Task");
+        assertThat(result).contains("IN_PROGRESS");
     }
 }
