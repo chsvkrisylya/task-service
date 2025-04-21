@@ -4,7 +4,7 @@ services:
 
   task-service:
     env_file:
-      - ../.env
+      - ./.env
     image: task-service
     build:
       context: .
@@ -13,7 +13,7 @@ services:
 
   task-service-db:
     env_file:
-      - ../.env
+      - ./.env
     image: postgres:latest
     container_name: db_taskservice
     environment:
@@ -25,7 +25,7 @@ services:
 
   zookeeper-server:
     env_file:
-      - ../.env
+      - ./.env
     image: 'bitnami/zookeeper:latest'
     container_name: zookeeper
     networks:
@@ -37,7 +37,7 @@ services:
 
   kafka-server:
     env_file:
-      - ../.env
+      - ./.env
     image: bitnami/kafka:2.7.0
     container_name: kafka
     networks:
