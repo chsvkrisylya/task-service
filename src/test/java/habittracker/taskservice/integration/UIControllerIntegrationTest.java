@@ -23,7 +23,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.lifecycle.Startables;
 
-import java.io.File;
 import java.util.Arrays;
 import java.util.List;
 
@@ -70,7 +69,7 @@ class UIControllerIntegrationTest {
     static void localEnv() {
         Startables.deepStart(POSTGRESQL_CONTAINER);
 
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
