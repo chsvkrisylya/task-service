@@ -4,53 +4,78 @@ services:
 
   task-service:
     env_file:
-      - ./.env
+      - .env
     image: task-service
     build:
       context: .
     depends_on:
       - task-service-db
+      - task-service-metrics-db
+    environment:
+      SPRING_DATASOURCE_TASK-SERVICE-DB_URL: jdbc:postgresql://task-service-db:${POSTGRES_PORT}/${TASK_SERVICE_DB_NAME}
+      SPRING_DATASOURCE_APP-METRICS-DB_URL: jdbc:postgresql://task-service-metrics-db:${POSTGRES_PORT}/${TASK_SERVICE_METRICS_DB_NAME}
+    networks:
+      - infrastructure_default
 
   task-service-db:
-    env_file:
-      - ./.env
-    image: postgres:latest
-    container_name: db_taskservice
+    image: postgres:16
+    restart: always
     environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
       POSTGRES_USER: ${TASK_SERVICE_DB_USER}
       POSTGRES_PASSWORD: ${TASK_SERVICE_DB_PASSWORD}
-      POSTGRES_DB: ${TASK_SERVICE_DB_NAME_POSTGRES}
+      POSTGRES_DB: ${TASK_SERVICE_DB_NAME}
     ports:
       - "${TASK_SERVICE_DB_PORT}:${POSTGRES_PORT}"
-
-  zookeeper-server:
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${TASK_SERVICE_DB_USER}", "-d", "${TASK_SERVICE_DB_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.5"
+          memory: 256M
     env_file:
-      - ./.env
-    image: 'bitnami/zookeeper:latest'
-    container_name: zookeeper
+      - .env
     networks:
-      - kafka-net
-    ports:
-      - '${ZOOKEEPER_CLIENT_PORT}:${ZOOKEEPER_CLIENT_PORT}'
-    environment:
-      - ALLOW_ANONYMOUS_LOGIN=yes
+      - infrastructure_default
 
-  kafka-server:
-    env_file:
-      - ./.env
-    image: bitnami/kafka:2.7.0
-    container_name: kafka
-    networks:
-      - kafka-net
-    ports:
-      - '${KAFKA_SERVER}:${KAFKA_SERVER}'
+  task-service-metrics-db:
+    image: postgres:16
+    restart: always
     environment:
-      - KAFKA_CFG_ZOOKEEPER_CONNECT=${KAFKA_ZOOKEEPER_CONNECT}
-      - KAFKA_CFG_ADVERTISED_LISTENERS=${KAFKA_ADVERTISED_LISTENERS}
-      - ALLOW_PLAINTEXT_LISTENER=${ALLOW_PLAINTEXT_LISTENER}
-    depends_on:
-      - zookeeper-server
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      POSTGRES_USER: ${TASK_SERVICE_METRICS_DB_USER}
+      POSTGRES_PASSWORD: ${TASK_SERVICE_METRICS_DB_PASSWORD}
+      POSTGRES_DB: ${TASK_SERVICE_METRICS_DB_NAME}
+    ports:
+      - "${TASK_SERVICE_METRICS_DB_PORT}:${POSTGRES_PORT}"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "${TASK_SERVICE_METRICS_DB_USER}", "-d", "${TASK_SERVICE_METRICS_DB_NAME}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.5"
+          memory: 256M
+    env_file:
+      - .env
+    networks:
+      - infrastructure_default
+
 networks:
-  kafka-net:
-    driver: bridge
+  infrastructure_default:
+    external: true
+
+
 

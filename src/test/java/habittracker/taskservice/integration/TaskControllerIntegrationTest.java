@@ -25,7 +25,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.lifecycle.Startables;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,7 +80,7 @@ class TaskControllerIntegrationTest {
     static void localEnv() {
         Startables.deepStart(postgreSQLContainer);
 
-        String dotenvPath = new File(System.getProperty("user.dir")).getParent();
+        String dotenvPath = System.getProperty("user.dir");
 
         Dotenv dotenv = Dotenv.configure()
                 .directory(dotenvPath)
