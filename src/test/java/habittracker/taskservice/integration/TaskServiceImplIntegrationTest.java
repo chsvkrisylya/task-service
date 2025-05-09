@@ -1,11 +1,11 @@
 package habittracker.taskservice.integration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import habittracker.taskservice.mainapp.exception.TaskNotFoundException;
 import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
 import habittracker.taskservice.mainapp.service.TaskService;
 import io.github.cdimascio.dotenv.Dotenv;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +16,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -56,16 +55,13 @@ class TaskServiceImplIntegrationTest {
     }
 
     @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
     private TaskRepository taskRepository;
 
     @Autowired
     private TaskService taskService;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private EntityManager entityManager;
 
     private Task testTask;
     private Task testTask2;
@@ -86,6 +82,7 @@ class TaskServiceImplIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        entityManager.createNativeQuery("TRUNCATE TABLE task RESTART IDENTITY").executeUpdate();
         testTask = new Task();
         testTask.setName("Test Task");
         testTask.setCategory("Test Category");
