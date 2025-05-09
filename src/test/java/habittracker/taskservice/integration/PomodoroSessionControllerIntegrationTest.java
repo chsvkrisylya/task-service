@@ -1,10 +1,10 @@
 package habittracker.taskservice.integration;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import habittracker.taskservice.mainapp.model.task.Status;
 import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
 import io.github.cdimascio.dotenv.Dotenv;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
@@ -79,18 +79,19 @@ class PomodoroSessionControllerIntegrationTest {
     private TaskRepository taskRepository;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private EntityManager entityManager;
 
     private Task testTask;
 
     @BeforeEach
     void setUp() {
+        entityManager.createNativeQuery("TRUNCATE TABLE task RESTART IDENTITY").executeUpdate();
         testTask = new Task();
         testTask.setName("Test Task");
         testTask.setStatus(Status.READY);
         testTask.setWorkDuration(25);
         testTask.setBreakDurationFirst(5);
-        testTask.setBreakDurationFirst(10);
+        testTask.setBreakDurationSecond(10);
         testTask.setNCycles(4);
         testTask = taskRepository.save(testTask);
     }

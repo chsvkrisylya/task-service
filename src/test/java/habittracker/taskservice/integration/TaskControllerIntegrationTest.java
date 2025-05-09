@@ -5,6 +5,7 @@ import habittracker.taskservice.mainapp.model.task.Task;
 import habittracker.taskservice.mainapp.repository.TaskRepository;
 import habittracker.taskservice.mainapp.service.TaskServiceImpl;
 import io.github.cdimascio.dotenv.Dotenv;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +74,9 @@ class TaskControllerIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private EntityManager entityManager;
+
     private Task testTask;
     private Task testTask2;
 
@@ -92,6 +96,7 @@ class TaskControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        entityManager.createNativeQuery("TRUNCATE TABLE task RESTART IDENTITY").executeUpdate();
         MockitoAnnotations.openMocks(this);
 
         testTask = new Task();
