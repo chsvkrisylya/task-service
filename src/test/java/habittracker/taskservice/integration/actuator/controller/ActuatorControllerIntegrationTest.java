@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -20,7 +21,12 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(classes = TaskServiceApplication.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(classes = TaskServiceApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+        "management.server.port=0",
+        "management.endpoints.web.base-path=/actuator",
+        "management.endpoints.web.exposure.include=*"})
 @ActiveProfiles("local")
 @AutoConfigureMockMvc
 class ActuatorControllerIntegrationTest {
@@ -36,9 +42,7 @@ class ActuatorControllerIntegrationTest {
         registry.add("spring.datasource.url", postgresContainer::getJdbcUrl);
         registry.add("spring.datasource.username", postgresContainer::getUsername);
         registry.add("spring.datasource.password", postgresContainer::getPassword);
-        registry.add("management.server.port", () ->
-                System.getProperty("TASK_SERVICE_ACTUATOR_PORT", "8081"));
-        registry.add("server.port", () -> System.getProperty("TASK_SERVER_PORT", "0"));
+
     }
 
     @BeforeAll
@@ -56,7 +60,8 @@ class ActuatorControllerIntegrationTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
-    private final String actuatorPort = System.getProperty("TASK_SERVICE_ACTUATOR_PORT", "8081");
+    @LocalManagementPort
+    private int actuatorPort;
 
     @Test
     void givenAppInfoConfiguredWhenActuatorInfoCalledThenContainsAppVersionAndName() {
