@@ -7,7 +7,7 @@ spring:
   datasource:
     task-service-db:
       driver-class-name: ${POSTGRES_DRIVER}
-      url: jdbc:postgresql://${POSTGRES_HOST}:${TASK_SERVICE_DB_PORT}/${TASK_SERVICE_DB_NAME}
+      url: jdbc:postgresql://${POSTGRES_HOST}:${TASK_SERVICE_DB_PORT}/${TASK_SERVICE_DB_NAME}-dev
       password: ${TASK_SERVICE_DB_PASSWORD}
       username: ${TASK_SERVICE_DB_USER}
 
